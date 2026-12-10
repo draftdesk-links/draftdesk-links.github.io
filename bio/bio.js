@@ -42,8 +42,12 @@ async function run(){
   for(const x of links.slice(0,300)){
    if(!x||typeof x.title!=='string'||typeof x.link!=='string')continue;
    let u;try{u=new URL(x.link,location.origin);}catch{continue;}
-   const match=u.hash.match(/^#d=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.[A-Za-z0-9_-]{43}$/);
-   if(u.origin!==location.origin||u.username||u.password||u.pathname!=='/'||u.search||!match)continue;
+   if(u.origin!==location.origin||u.username||u.password||u.pathname!=='/')continue;
+   const queries=u.searchParams.getAll('d');
+   const compound=queries.length===1&&[...u.searchParams].length===1&&!u.hash?queries[0]:
+      (!u.search&&u.hash.startsWith('#d=')?u.hash.slice(3):'');
+   const match=compound.match(/^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.[A-Za-z0-9_-]{43}$/);
+   if(!match)continue;
    const image=typeof x.image==='string'&&x.image.length<=12032&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(x.image)?x.image:'';
    cards.push({id:match[1],href:u.href,title:x.title,description:typeof x.description==='string'?x.description:'',image});
   }
